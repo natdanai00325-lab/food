@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AroiGo — แอปสั่งอาหารออนไลน์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🍜</span>
+        <div>
+          <h1 class="brand-title">AroiGo</h1>
+          <p class="brand-subtitle">สั่งอาหารอร่อย ส่งไวถึงหน้าบ้าน</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="เมนูหลัก">
+        <button
+          type="button"
+          class="nav-tab is-active"
+          data-view="menu"
+          aria-pressed="true"
+        >
+          สั่งอาหาร
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          data-view="orders"
+          aria-pressed="false"
+        >
+          ออเดอร์ &amp; ไรเดอร์
+          <span id="activeOrdersBadge" class="badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        id="mobileCartBtn"
+        class="mobile-cart-btn"
+        aria-label="เปิดตะกร้าสินค้า"
+      >
+        🛒 <span id="mobileCartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- MENU VIEW -->
+    <section id="menuView" class="menu-view" aria-label="รายการอาหาร">
+      <div class="menu-workspace">
+        <div class="store-section" aria-label="เลือกร้านอาหาร">
+          <div class="store-section-header">
+            <h2>🏪 เลือกร้านอาหาร (4 ร้านดัง)</h2>
+            <span class="store-hint">ทุกร้านมีเมนูขายดี ⭐ อยู่บนสุด</span>
+          </div>
+          <div id="storeSelector" class="store-grid"></div>
+        </div>
+
+        <div class="menu-controls">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="ค้นหาเมนูอาหาร เช่น กะเพรา, ต้มยำ, ชาไทย..."
+              aria-label="ค้นหาเมนูอาหาร"
+            />
+          </div>
+
+          <div
+            id="categoryFilters"
+            class="category-pills"
+            role="tablist"
+            aria-label="หมวดหมู่อาหาร"
+          ></div>
+        </div>
+
+        <div id="menuGrid" class="menu-grid" aria-live="polite"></div>
+
+        <div id="emptyMenuState" class="empty-state" hidden>
+          <p class="empty-emoji" aria-hidden="true">🍽️</p>
+          <h3>ไม่พบเมนูที่ค้นหา</h3>
+          <p>ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่อื่นดูนะครับ</p>
+        </div>
+      </div>
+
+      <!-- CART SIDEBAR -->
+      <aside id="cartPanel" class="cart-panel" aria-label="ตะกร้าอาหาร">
+        <div class="cart-header">
+          <h2>🛒 ตะกร้าของฉัน</h2>
+          <button
+            type="button"
+            id="closeCartBtn"
+            class="icon-btn mobile-only"
+            aria-label="ปิดตะกร้า"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <div id="cartSummary" class="cart-summary" hidden>
+          <div class="summary-row">
+            <span>ค่าอาหารรวม</span>
+            <span id="subtotalPrice">฿0</span>
+          </div>
+          <div class="summary-row">
+            <span>ค่าจัดส่ง <small>(ฟรีเมื่อสั่งครบ ฿300)</small></span>
+            <span id="deliveryFee">฿25</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>ยอดชำระทั้งหมด</span>
+            <span id="totalPrice">฿0</span>
+          </div>
+
+          <button type="button" id="checkoutBtn" class="btn btn-primary btn-full">
+            กรอกที่อยู่ &amp; สั่งอาหาร
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ORDERS & RIDER VIEW -->
+    <section id="ordersView" class="orders-view" aria-label="รายการสั่งซื้อและสถานะไรเดอร์" hidden>
+      <div class="orders-header">
+        <div>
+          <h2>📦 รายการสั่งซื้อ &amp; ข้อมูลไรเดอร์</h2>
+          <p class="muted-text">ตรวจสอบสถานะการจัดส่ง ID ไรเดอร์ ที่อยู่ลูกค้า และยกเลิกออเดอร์ได้ที่นี่</p>
+        </div>
+        <div class="order-filter-pills" id="orderStatusFilters">
+          <button type="button" class="pill is-active" data-status="all">ทั้งหมด</button>
+          <button type="button" class="pill" data-status="active">กำลังดำเนินการ</button>
+          <button type="button" class="pill" data-status="completed">สำเร็จแล้ว</button>
+          <button type="button" class="pill" data-status="cancelled">ยกเลิกแล้ว</button>
+        </div>
+      </div>
+
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+  </main>
+
+  <!-- CHECKOUT & CUSTOMER ADDRESS DIALOG -->
+  <dialog id="checkoutDialog" class="modal" aria-labelledby="checkoutTitle">
+    <form id="checkoutForm" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h2 id="checkoutTitle">📍 ที่อยู่ลูกค้า &amp; ยืนยันคำสั่งซื้อ</h2>
+        <button type="button" class="icon-btn" data-close-dialog="checkoutDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-section-header">
+          <h3>ข้อมูลผู้รับและที่อยู่จัดส่ง</h3>
+          <button type="button" id="fillSampleAddressBtn" class="btn btn-ghost btn-sm">
+            ใช้ที่อยู่ตัวอย่าง
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="customerId">ID ลูกค้า <span class="req">*</span></label>
+            <input
+              type="text"
+              id="customerId"
+              name="customerId"
+              required
+              placeholder="เช่น CUS-1001"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="customerName">ชื่อผู้รับ <span class="req">*</span></label>
+            <input
+              type="text"
+              id="customerName"
+              name="customerName"
+              required
+              placeholder="เช่น สมชาย ใจดี"
+            />
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="customerPhone">เบอร์โทรศัพท์ <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="customerPhone"
+              name="customerPhone"
+              required
+              pattern="[0-9\-+\s]{9,15}"
+              placeholder="เช่น 081-234-5678"
+            />
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="addressLine">บ้านเลขที่ / อาคาร / ซอย / ถนน <span class="req">*</span></label>
+            <input
+              type="text"
+              id="addressLine"
+              name="addressLine"
+              required
+              placeholder="เช่น 99/12 คอนโดสุขุมวิท ซอยสุขุมวิท 24 ถนนสุขุมวิท"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="subdistrict">แขวง / ตำบล <span class="req">*</span></label>
+            <input type="text" id="subdistrict" name="subdistrict" required placeholder="เช่น คลองตัน" />
+          </div>
+
+          <div class="form-field">
+            <label for="district">เขต / อำเภอ <span class="req">*</span></label>
+            <input type="text" id="district" name="district" required placeholder="เช่น คลองเตย" />
+          </div>
+
+          <div class="form-field">
+            <label for="province">จังหวัด <span class="req">*</span></label>
+            <input type="text" id="province" name="province" required placeholder="เช่น กรุงเทพมหานคร" />
+          </div>
+
+          <div class="form-field">
+            <label for="postalCode">รหัสไปรษณีย์ <span class="req">*</span></label>
+            <input
+              type="text"
+              id="postalCode"
+              name="postalCode"
+              required
+              pattern="[0-9]{5}"
+              maxlength="5"
+              placeholder="เช่น 10110"
+            />
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="deliveryNote">หมายเหตุถึงไรเดอร์ (ถ้ามี)</label>
+            <input
+              type="text"
+              id="deliveryNote"
+              name="deliveryNote"
+              placeholder="เช่น วางไว้ที่โต๊ะรปภ. หน้าตึก, ไม่ใส่พริก"
+            />
+          </div>
+
+          <div class="form-field form-field-full">
+            <label for="paymentMethod">วิธีชำระเงิน</label>
+            <select id="paymentMethod" name="paymentMethod">
+              <option value="ชำระเงินปลายทาง (เงินสด)">ชำระเงินปลายทาง (เงินสด)</option>
+              <option value="พร้อมเพย์ QR Code">พร้อมเพย์ QR Code</option>
+              <option value="บัตรเครดิต / เดบิต">บัตรเครดิต / เดบิต</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checkout-order-preview">
+          <div class="summary-row">
+            <span>จำนวนรายการ</span>
+            <span id="checkoutItemCount">0 รายการ</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>ยอดสุทธิที่ต้องชำระ</span>
+            <span id="checkoutTotal">฿0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="checkoutDialog">
+          ย้อนกลับ
+        </button>
+        <button type="submit" class="btn btn-primary">
+          ยืนยันสั่งอาหาร
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CANCEL ORDER CONFIRMATION DIALOG -->
+  <dialog id="cancelDialog" class="modal modal-sm" aria-labelledby="cancelTitle">
+    <form id="cancelForm" class="modal-card" method="dialog">
+      <div class="modal-header">
+        <h2 id="cancelTitle">⚠️ ยืนยันการยกเลิกออเดอร์</h2>
+        <button type="button" class="icon-btn" data-close-dialog="cancelDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="cancel-desc">
+          คุณต้องการยกเลิกออเดอร์ <strong id="cancelOrderIdText"></strong> ใช่หรือไม่?
+        </p>
+        <div class="form-field">
+          <label for="cancelReason">เหตุผลในการยกเลิก</label>
+          <select id="cancelReason" name="cancelReason" required>
+            <option value="สั่งผิดเมนู / ต้องการเปลี่ยนรายการ">สั่งผิดเมนู / ต้องการเปลี่ยนรายการ</option>
+            <option value="ต้องการแก้ไขที่อยู่จัดส่ง">ต้องการแก้ไขที่อยู่จัดส่ง</option>
+            <option value="รอนานเกินไป">รอนานเกินไป</option>
+            <option value="เปลี่ยนใจไม่รับประทานแล้ว">เปลี่ยนใจไม่รับประทานแล้ว</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="cancelDialog">
+          ไม่ยกเลิก
+        </button>
+        <button type="submit" class="btn btn-danger">
+          ยืนยันยกเลิกออเดอร์
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- FOOD REVIEWS DIALOG -->
+  <dialog id="reviewDialog" class="modal" aria-labelledby="reviewTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="reviewTitle">⭐ รีวิวอาหาร</h2>
+        <button type="button" class="icon-btn" data-close-dialog="reviewDialog" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="reviewDishHeader" class="review-dish-header"></div>
+        <div id="reviewList" class="review-list"></div>
+
+        <form id="reviewForm" class="review-form">
+          <h3>เขียนรีวิวเมนูนี้</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="reviewerName">ชื่อผู้รีวิว <span class="req">*</span></label>
+              <input type="text" id="reviewerName" required placeholder="เช่น น้องมินท์" />
+            </div>
+            <div class="form-field">
+              <label for="reviewRating">ให้คะแนนดาว <span class="req">*</span></label>
+              <select id="reviewRating" required>
+                <option value="5">⭐⭐⭐⭐⭐ (5 ดาว - อร่อยมาก)</option>
+                <option value="4">⭐⭐⭐⭐ (4 ดาว - อร่อย)</option>
+                <option value="3">⭐⭐⭐ (3 ดาว - ปานกลาง)</option>
+                <option value="2">⭐⭐ (2 ดาว - พอใช้)</option>
+                <option value="1">⭐ (1 ดาว - ควรปรับปรุง)</option>
+              </select>
+            </div>
+            <div class="form-field form-field-full">
+              <label for="reviewComment">ความคิดเห็น <span class="req">*</span></label>
+              <input
+                type="text"
+                id="reviewComment"
+                required
+                placeholder="เช่น รสชาติเข้มข้น ให้เยอะ คุ้มราคามากครับ"
+              />
+            </div>
+          </div>
+          <div class="review-form-actions">
+            <button type="submit" class="btn btn-primary btn-sm">ส่งรีวิว</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

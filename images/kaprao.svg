@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="ข้าวผัดกะเพราหมูสับไข่ดาว">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#451a03" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="300" r="220" fill="#f8fafc" filter="url(#shadow)"/>
+  <circle cx="400" cy="300" r="196" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+  <!-- Jasmine Rice -->
+  <ellipse cx="335" cy="325" rx="105" ry="90" fill="#fefce8" stroke="#f1f5f9" stroke-width="3"/>
+  <circle cx="310" cy="310" r="6" fill="#fef08a" opacity="0.6"/>
+  <circle cx="350" cy="340" r="5" fill="#fef08a" opacity="0.6"/>
+  <circle cx="335" cy="295" r="5" fill="#fef08a" opacity="0.6"/>
+  <!-- Stir-fried Pork & Basil -->
+  <ellipse cx="455" cy="295" rx="105" ry="88" fill="#78350f"/>
+  <circle cx="430" cy="275" r="26" fill="#92400e"/>
+  <circle cx="485" cy="290" r="28" fill="#92400e"/>
+  <circle cx="450" cy="330" r="24" fill="#92400e"/>
+  <!-- Holy Basil Leaves -->
+  <ellipse cx="415" cy="255" rx="18" ry="10" transform="rotate(-25 415 255)" fill="#15803d"/>
+  <ellipse cx="495" cy="265" rx="18" ry="10" transform="rotate(30 495 265)" fill="#16a34a"/>
+  <ellipse cx="465" cy="335" rx="16" ry="9" transform="rotate(-15 465 335)" fill="#15803d"/>
+  <!-- Red Chili Slices -->
+  <ellipse cx="445" cy="290" rx="10" ry="4" transform="rotate(20 445 290)" fill="#dc2626"/>
+  <ellipse cx="480" cy="315" rx="10" ry="4" transform="rotate(-35 480 315)" fill="#ef4444"/>
+  <!-- Crispy Fried Egg -->
+  <path d="M315 230 C355 215, 395 235, 395 270 C395 305, 360 325, 325 315 C285 305, 275 245, 315 230 Z" fill="#fffbeb" stroke="#fde68a" stroke-width="5"/>
+  <circle cx="338" cy="268" r="28" fill="#f59e0b"/>
+  <circle cx="330" cy="260" r="9" fill="#fef3c7" opacity="0.65"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="บิงซูชาไทยไข่มุก">
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#ffedd5"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </radialGradient>
+    <filter id="sh4" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#431407" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg4)"/>
+  <!-- Bowl -->
+  <path d="M240 330 Q250 470 400 470 Q550 470 560 330 Z" fill="#ffffff" filter="url(#sh4)"/>
+  <ellipse cx="400" cy="330" rx="160" ry="34" fill="#f1f5f9"/>
+  <!-- Shaved ice dome -->
+  <path d="M265 330 Q285 160 400 155 Q515 160 535 330 Z" fill="#fb923c"/>
+  <!-- Cream topping -->
+  <path d="M335 185 Q400 140 465 185 Q440 220 400 205 Q360 220 335 185 Z" fill="#fffbeb"/>
+  <!-- Boba pearls -->
+  <circle cx="315" cy="325" r="14" fill="#1c1917"/>
+  <circle cx="350" cy="335" r="14" fill="#1c1917"/>
+  <circle cx="390" cy="338" r="14" fill="#1c1917"/>
+  <circle cx="430" cy="336" r="14" fill="#1c1917"/>
+  <circle cx="468" cy="328" r="14" fill="#1c1917"/>
+  <circle cx="370" cy="312" r="13" fill="#292524"/>
+  <circle cx="415" cy="315" r="13" fill="#292524"/>
+</svg>

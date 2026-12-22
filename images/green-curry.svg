@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="แกงเขียวหวานไก่">
+  <defs>
+    <radialGradient id="bg1" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+    <filter id="sh1" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#451a03" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg1)"/>
+  <circle cx="400" cy="300" r="215" fill="#f8fafc" filter="url(#sh1)"/>
+  <circle cx="400" cy="300" r="185" fill="#84cc16" opacity="0.88"/>
+  <circle cx="400" cy="300" r="175" fill="#a3e635" opacity="0.55"/>
+  <!-- Coconut cream swirl -->
+  <path d="M295 270 Q360 220 440 265 T505 320" fill="none" stroke="#fefce8" stroke-width="12" stroke-linecap="round" opacity="0.85"/>
+  <!-- Chicken pieces -->
+  <ellipse cx="350" cy="285" rx="34" ry="24" fill="#fef3c7" stroke="#fde68a" stroke-width="3"/>
+  <ellipse cx="445" cy="320" rx="36" ry="25" fill="#fef3c7" stroke="#fde68a" stroke-width="3"/>
+  <ellipse cx="395" cy="355" rx="30" ry="20" fill="#fef3c7" stroke="#fde68a" stroke-width="3"/>
+  <!-- Thai eggplants -->
+  <circle cx="330" cy="340" r="16" fill="#4d7c0f"/>
+  <circle cx="460" cy="255" r="15" fill="#4d7c0f"/>
+  <!-- Red chili & sweet basil -->
+  <ellipse cx="405" cy="250" rx="18" ry="6" transform="rotate(-25 405 250)" fill="#dc2626"/>
+  <ellipse cx="365" cy="320" rx="16" ry="6" transform="rotate(35 365 320)" fill="#dc2626"/>
+  <ellipse cx="415" cy="295" rx="18" ry="10" transform="rotate(-15 415 295)" fill="#15803d"/>
+  <ellipse cx="435" cy="280" rx="15" ry="9" transform="rotate(25 435 280)" fill="#16a34a"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="ลาบหมู">
+  <defs>
+    <radialGradient id="bg3" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#fecaca"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </radialGradient>
+    <filter id="sh3" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#450a0a" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg3)"/>
+  <circle cx="400" cy="300" r="215" fill="#ffffff" filter="url(#sh3)"/>
+  <circle cx="400" cy="300" r="188" fill="#f8fafc" stroke="#e2e8f0" stroke-width="3"/>
+  <!-- Minced pork mound -->
+  <ellipse cx="400" cy="310" rx="135" ry="105" fill="#b45309" opacity="0.88"/>
+  <circle cx="355" cy="290" r="35" fill="#d97706" opacity="0.75"/>
+  <circle cx="440" cy="305" r="38" fill="#92400e" opacity="0.75"/>
+  <circle cx="395" cy="340" r="34" fill="#d97706" opacity="0.75"/>
+  <!-- Mint leaves & shallots -->
+  <ellipse cx="340" cy="260" rx="18" ry="11" transform="rotate(-30 340 260)" fill="#16a34a"/>
+  <ellipse cx="450" cy="265" rx="18" ry="11" transform="rotate(25 450 265)" fill="#15803d"/>
+  <ellipse cx="405" cy="310" rx="16" ry="10" transform="rotate(-10 405 310)" fill="#22c55e"/>
+  <!-- Red onion & chili -->
+  <circle cx="370" cy="320" r="12" fill="none" stroke="#be185d" stroke-width="5"/>
+  <circle cx="430" cy="335" r="11" fill="none" stroke="#be185d" stroke-width="5"/>
+  <ellipse cx="395" cy="265" rx="12" ry="5" fill="#dc2626"/>
+  <!-- Cabbage side -->
+  <ellipse cx="265" cy="260" rx="35" ry="55" transform="rotate(-25 265 260)" fill="#bbf7d0" stroke="#4ade80" stroke-width="3"/>
+</svg>
