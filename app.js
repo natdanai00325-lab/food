@@ -322,6 +322,30 @@ const RIDERS = [
   { id: 'RDR-4209', name: 'นายกิตติพงษ์ ทันใจ', phone: '084-903-6675', vehicle: 'Yamaha NMAX (3ฉช 7723)' },
 ];
 
+const PROMOTIONS = [
+  {
+    id: 'PRM-101',
+    name: 'อิ่มคุ้มลดทันที 30 บาท',
+    type: 'flat',
+    value: 30,
+    minSubtotal: 150,
+  },
+  {
+    id: 'PRM-102',
+    name: 'ลดแรง 15% ทั้งออเดอร์',
+    type: 'percent',
+    value: 15,
+    minSubtotal: 200,
+  },
+  {
+    id: 'PRM-103',
+    name: 'โปรจัดหนักลด 50 บาท',
+    type: 'flat',
+    value: 50,
+    minSubtotal: 300,
+  },
+];
+
 const DELIVERY_FEE = 25;
 const FREE_DELIVERY_THRESHOLD = 300;
 const STORAGE_KEYS = {
@@ -337,6 +361,7 @@ const state = {
   searchQuery: '',
   orderStatusFilter: 'all',
   cart: [],
+  selectedPromoId: '',
   orders: loadOrders(),
   customReviews: loadCustomReviews(),
   pendingCancelOrderId: null,
@@ -361,6 +386,11 @@ const mobileCartCount = document.getElementById('mobileCartCount');
 const cartItemsEl = document.getElementById('cartItems');
 const cartSummaryEl = document.getElementById('cartSummary');
 const subtotalPriceEl = document.getElementById('subtotalPrice');
+const promoSelectEl = document.getElementById('promoSelect');
+const promoHintEl = document.getElementById('promoHint');
+const discountRowEl = document.getElementById('discountRow');
+const discountLabelEl = document.getElementById('discountLabel');
+const discountPriceEl = document.getElementById('discountPrice');
 const deliveryFeeEl = document.getElementById('deliveryFee');
 const totalPriceEl = document.getElementById('totalPrice');
 const checkoutBtn = document.getElementById('checkoutBtn');
@@ -372,6 +402,9 @@ const checkoutDialog = document.getElementById('checkoutDialog');
 const checkoutForm = document.getElementById('checkoutForm');
 const fillSampleAddressBtn = document.getElementById('fillSampleAddressBtn');
 const checkoutItemCountEl = document.getElementById('checkoutItemCount');
+const checkoutPromoRowEl = document.getElementById('checkoutPromoRow');
+const checkoutPromoLabelEl = document.getElementById('checkoutPromoLabel');
+const checkoutPromoDiscountEl = document.getElementById('checkoutPromoDiscount');
 const checkoutTotalEl = document.getElementById('checkoutTotal');
 
 const cancelDialog = document.getElementById('cancelDialog');
@@ -462,8 +495,10 @@ function loadOrders() {
         { id: 'FD-104', name: 'ชาไทยเย็น (ครัวไทยรสเด็ด • RST-101)', price: 45, qty: 1 },
       ],
       subtotal: 175,
+      discount: 30,
+      promotion: { id: 'PRM-101', name: 'อิ่มคุ้มลดทันที 30 บาท' },
       deliveryFee: 25,
-      total: 200,
+      total: 170,
       cancelReason: null,
     },
   ];
@@ -785,12 +820,61 @@ function getCartTotals() {
   const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const deliveryFee =
     subtotal === 0 ? 0 : subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
-  const total = subtotal + deliveryFee;
-  return { totalCount, subtotal, deliveryFee, total };
+
+  let discount = 0;
+  let appliedPromo = null;
+  let promoShortfall = 0;
+
+  if (state.selectedPromoId) {
+    const promo = PROMOTIONS.find((p) => p.id === state.selectedPromoId);
+    if (promo) {
+      if (subtotal >= promo.minSubtotal) {
+        appliedPromo = promo;
+        discount =
+          promo.type === 'percent'
+            ? Math.round((subtotal * promo.value) / 100)
+            : promo.value;
+        discount = Math.min(discount, subtotal);
+      } else {
+        promoShortfall = promo.minSubtotal - subtotal;
+      }
+    }
+  }
+
+  const total = Math.max(0, subtotal - discount + deliveryFee);
+  return {
+    totalCount,
+    subtotal,
+    discount,
+    appliedPromo,
+    promoShortfall,
+    deliveryFee,
+    total,
+  };
+}
+
+function renderPromoOptions() {
+  const current = state.selectedPromoId;
+  promoSelectEl.innerHTML = '<option value="">-- ไม่ใช้โปรโมชั่น --</option>';
+  PROMOTIONS.forEach((p) => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `[${p.id}] ${p.name} (ขั้นต่ำ ฿${p.minSubtotal})`;
+    if (p.id === current) opt.selected = true;
+    promoSelectEl.appendChild(opt);
+  });
 }
 
 function renderCart() {
-  const { totalCount, subtotal, deliveryFee, total } = getCartTotals();
+  const {
+    totalCount,
+    subtotal,
+    discount,
+    appliedPromo,
+    promoShortfall,
+    deliveryFee,
+    total,
+  } = getCartTotals();
   mobileCartCount.textContent = String(totalCount);
 
   cartItemsEl.innerHTML = '';
@@ -806,6 +890,8 @@ function renderCart() {
   }
 
   cartSummaryEl.hidden = false;
+  renderPromoOptions();
+
   state.cart.forEach((item) => {
     const row = document.createElement('div');
     row.className = 'cart-item';
@@ -819,6 +905,21 @@ function renderCart() {
     row.appendChild(createStepper(item.id, item.qty));
     cartItemsEl.appendChild(row);
   });
+
+  if (promoShortfall > 0) {
+    promoHintEl.textContent = `สั่งเพิ่มอีก ${formatBaht(promoShortfall)} เพื่อใช้โปรโมชั่นนี้`;
+    promoHintEl.hidden = false;
+  } else {
+    promoHintEl.hidden = true;
+  }
+
+  if (appliedPromo && discount > 0) {
+    discountLabelEl.textContent = `ส่วนลด (${appliedPromo.id})`;
+    discountPriceEl.textContent = `-${formatBaht(discount)}`;
+    discountRowEl.hidden = false;
+  } else {
+    discountRowEl.hidden = true;
+  }
 
   subtotalPriceEl.textContent = formatBaht(subtotal);
   deliveryFeeEl.textContent = deliveryFee === 0 ? 'ฟรี' : formatBaht(deliveryFee);
@@ -844,8 +945,15 @@ function openCheckout() {
     checkoutForm.customerId.value = generateCustomerId();
   }
 
-  const { totalCount, total } = getCartTotals();
+  const { totalCount, appliedPromo, discount, total } = getCartTotals();
   checkoutItemCountEl.textContent = `${totalCount} รายการ`;
+  if (appliedPromo && discount > 0) {
+    checkoutPromoLabelEl.textContent = `โปรโมชั่น [${appliedPromo.id}] ${appliedPromo.name}`;
+    checkoutPromoDiscountEl.textContent = `-${formatBaht(discount)}`;
+    checkoutPromoRowEl.hidden = false;
+  } else {
+    checkoutPromoRowEl.hidden = true;
+  }
   checkoutTotalEl.textContent = formatBaht(total);
   checkoutDialog.showModal();
 }
@@ -892,7 +1000,7 @@ function handleCheckoutSubmit(event) {
   };
   saveAddress(customerData);
 
-  const { subtotal, deliveryFee, total } = getCartTotals();
+  const { subtotal, discount, appliedPromo, deliveryFee, total } = getCartTotals();
   const assignedRider = RIDERS[Math.floor(Math.random() * RIDERS.length)];
   const orderNumber = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -911,6 +1019,8 @@ function handleCheckoutSubmit(event) {
     },
     items: state.cart.map((item) => ({ ...item })),
     subtotal,
+    discount,
+    promotion: appliedPromo ? { id: appliedPromo.id, name: appliedPromo.name } : null,
     deliveryFee,
     total,
     cancelReason: null,
@@ -919,6 +1029,7 @@ function handleCheckoutSubmit(event) {
   state.orders.unshift(newOrder);
   saveOrders();
   state.cart = [];
+  state.selectedPromoId = '';
 
   checkoutDialog.close();
   cartPanel.classList.remove('is-open');
@@ -985,6 +1096,11 @@ function renderOrders() {
       )
       .join('');
 
+    const promoHtml =
+      order.promotion && order.discount > 0
+        ? `<div class="promo-applied-tag">🎁 โปรโมชั่น: <strong>${order.promotion.id}</strong> — ${order.promotion.name} (ลด ${formatBaht(order.discount)})</div>`
+        : '';
+
     const cancelNoteHtml =
       order.status === 'cancelled' && order.cancelReason
         ? `<div class="cancel-reason-note"><strong>เหตุผลที่ยกเลิก:</strong> ${order.cancelReason}</div>`
@@ -1025,6 +1141,7 @@ function renderOrders() {
         </div>
       </div>
 
+      ${promoHtml}
       ${cancelNoteHtml}
 
       <div class="order-card-bottom">
@@ -1108,6 +1225,10 @@ searchInput.addEventListener('input', (e) => {
 
 mobileCartBtn.addEventListener('click', () => cartPanel.classList.add('is-open'));
 closeCartBtn.addEventListener('click', () => cartPanel.classList.remove('is-open'));
+promoSelectEl.addEventListener('change', (e) => {
+  state.selectedPromoId = e.target.value;
+  renderCart();
+});
 checkoutBtn.addEventListener('click', openCheckout);
 fillSampleAddressBtn.addEventListener('click', fillSampleAddress);
 checkoutForm.addEventListener('submit', handleCheckoutSubmit);

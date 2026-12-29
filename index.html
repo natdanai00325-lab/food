@@ -111,9 +111,19 @@
         <div id="cartItems" class="cart-items"></div>
 
         <div id="cartSummary" class="cart-summary" hidden>
+          <div class="promo-box">
+            <label for="promoSelect" class="promo-label">🎁 โปรโมชั่นลดราคา</label>
+            <select id="promoSelect" class="promo-select" aria-label="เลือกโปรโมชั่นลดราคา"></select>
+            <div id="promoHint" class="promo-hint" hidden></div>
+          </div>
+
           <div class="summary-row">
             <span>ค่าอาหารรวม</span>
             <span id="subtotalPrice">฿0</span>
+          </div>
+          <div id="discountRow" class="summary-row summary-discount" hidden>
+            <span id="discountLabel">ส่วนลดโปรโมชั่น</span>
+            <span id="discountPrice">-฿0</span>
           </div>
           <div class="summary-row">
             <span>ค่าจัดส่ง <small>(ฟรีเมื่อสั่งครบ ฿300)</small></span>
@@ -264,6 +274,10 @@
           <div class="summary-row">
             <span>จำนวนรายการ</span>
             <span id="checkoutItemCount">0 รายการ</span>
+          </div>
+          <div id="checkoutPromoRow" class="summary-row summary-discount" hidden>
+            <span id="checkoutPromoLabel">โปรโมชั่น</span>
+            <span id="checkoutPromoDiscount">-฿0</span>
           </div>
           <div class="summary-row summary-total">
             <span>ยอดสุทธิที่ต้องชำระ</span>
